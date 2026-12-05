@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Исследования Арктики — ARCTIC°</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #eef9ff;
+      background: #071520;
+      --muted: #c4dbe6;
+      --accent: #b6eeff;
+      --border: #d1f2ff3d;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 86% 0%, #225965, transparent 38rem),
+        radial-gradient(ellipse at 8% 20%, #1b3859, transparent 35rem),
+        #071520;
+    }
+
+    a { color: var(--accent); text-underline-offset: .22em; }
+    a:hover { color: white; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    .glass {
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #d9f7ff26, transparent 55%), #0d2433e8;
+      box-shadow: inset 0 1px 0 #f4fdff30, 0 16px 40px #0003;
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(145%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      width: min(1180px, calc(100% - 24px));
+      margin: 12px auto 0;
+      padding: 10px 18px;
+      border-radius: 28px;
+    }
+
+    .logo {
+      width: fit-content;
+      color: white;
+      font-size: 1.35rem;
+      font-weight: 850;
+      text-decoration: none;
+    }
+
+    nav { display: flex; gap: 4px; min-width: 0; overflow-x: auto; }
+
+    nav a {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 20px;
+      color: #eef9ff;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .25s var(--ease);
+    }
+
+    nav a:hover, nav a[aria-current] { background: #d9f6ff29; }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: auto;
+      padding: clamp(32px, 5vw, 68px) 0 64px;
+    }
+
+    .hero, .section-title { text-align: center; }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.5rem, 7vw, 5.3rem);
+      line-height: 1.04;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+
+    h2 { margin: 0 0 16px; }
+    h3 { margin: 0 0 10px; font-size: 1.1rem; }
+    p { margin: 0 0 14px; color: var(--muted); line-height: 1.6; }
+    .intro { max-width: 64ch; margin-inline: auto; }
+    section { margin-top: 40px; }
+    .panel { padding: clamp(18px, 4vw, 26px); border-radius: 24px; }
+
+    .metric-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: center;
+      gap: 16px 30px;
+    }
+
+    .metric-panel > a { grid-column: 1 / -1; width: fit-content; }
+    .metric { display: grid; gap: 6px; margin: 0; }
+    .metric strong { color: white; font-size: clamp(2rem, 6vw, 3.2rem); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label { display: block; font-size: .9rem; }
+
+    input, select {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      margin-top: 7px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0e283a;
+      color: inherit;
+      font: inherit;
+    }
+
+    .source-choice, .analysis { margin-top: 14px; }
+    #catalog-status { margin: 12px 0 0; }
+    .analysis > a { display: inline-block; margin-top: 12px; }
+
+    .source-grid, .hypothesis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 14px;
+    }
+
+    .source-grid { list-style: none; padding: 0; }
+    .source, .hypothesis-case { min-width: 0; padding: 18px; border-radius: 19px; }
+
+    .source {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      transition: transform .3s var(--ease), border-color .3s var(--ease);
+    }
+
+    .source:hover, .source:focus-within {
+      transform: translateY(-3px);
+      border-color: #b9efff99;
+    }
+
+    .source h3 { margin: 0; }
+    .source-meta { color: var(--muted); font-size: .85rem; }
+    .breakdown { margin: 0; }
+    .breakdown dt { margin-top: 10px; font-weight: 650; }
+    .breakdown dd { margin: 3px 0 0; color: var(--muted); line-height: 1.55; }
+
+    #graph-choice { max-width: 36rem; }
+    figure { margin: 18px 0; }
+    #research-chart { display: block; width: 100%; max-width: 820px; margin: 12px auto; }
+    #graph-links { display: grid; gap: 6px; }
+    summary { cursor: pointer; }
+    details p { margin-top: 8px; }
+    table { width: 100%; max-width: 620px; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+
+    .hypothesis-grid { margin: 18px 0 24px; }
+    .hypothesis-case { border: 1px solid var(--border); }
+    .hypothesis-case details { margin-bottom: 12px; }
+
+    .hypothesis-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 5px 10px;
+      margin-bottom: 12px;
+    }
+
+    .hypothesis-track {
+      grid-column: 1 / -1;
+      height: .65rem;
+      overflow: hidden;
+      border-radius: 2rem;
+      background: #9ed6ec26;
+    }
+
+    .hypothesis-track > span {
+      display: block;
+      width: var(--length);
+      height: 100%;
+      border-radius: inherit;
+      background: #7abbd1;
+    }
+
+    .hypothesis-bar + .hypothesis-bar .hypothesis-track > span { background: #90ead3; }
+    .animate { animation: appear .35s var(--ease) both; }
+
+    @keyframes appear {
+      from { opacity: .35; transform: translateY(7px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (max-width: 850px) {
+      .topbar { display: flex; flex-wrap: wrap; justify-content: center; }
+      nav { max-width: 100%; }
+    }
+
+    @media (max-width: 610px) {
+      .topbar { gap: 4px; padding: 8px 12px; }
+      nav a { padding: 7px 9px; font-size: .84rem; }
+      .metric-panel, .controls { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 440px) {
+      .hypothesis-bar { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .animate { animation: none !important; }
+      .source:hover, .source:focus-within { transform: none; }
+    }
+
+    /* Появление заголовка и навигации — как на главной странице. */
+    @keyframes hero-rise-in {
+      from { opacity: 0; translate: 0 24px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    /* Появление элементов интерфейса — как на карте. */
+    @keyframes panel-rise-in {
+      from { opacity: 0; translate: 0 18px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    .topbar { animation: hero-rise-in 800ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .topbar .logo { animation: panel-rise-in 460ms 40ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .topbar nav { animation: panel-rise-in 460ms 70ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .hero h1 { animation: hero-rise-in 1100ms 120ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .hero .intro { animation: hero-rise-in 900ms 200ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .metric-panel { animation: panel-rise-in 480ms 100ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    [aria-labelledby="graphs-title"] { animation: panel-rise-in 460ms 120ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    [aria-labelledby="hypothesis-title"] { animation: panel-rise-in 440ms 150ms cubic-bezier(.2, .8, .2, 1) backwards; }
+  </style>
+</head>
+<body>
+  <header class="topbar glass">
+    <a class="logo" href="index.html">ARCTIC°</a>
+    <nav aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+<a href="map.html">Карта</a>
+<a href="sustainable.html">Устойчивое развитие</a>
+<a href="research.html">Исследования</a>
+<a href="about.html">О регионе</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Исследования Арктики</h1>
+      <p class="intro">
+        Краткие разборы научных работ, докладов и открытых данных о климате,
+        морском льде, экосистемах, судоходстве и развитии Арктической зоны.
+      </p>
+    </div>
+
+    <section class="panel glass metric-panel" aria-labelledby="data-title">
+      <div>
+        <h2 id="data-title">Арктическая зона РФ в цифрах</h2>
+        <label for="metric">Выбрать показатель</label>
+        <select id="metric">
+          <option value="economy">Валовой региональный продукт</option>
+          <option value="shipping">Северный морской путь</option>
+          <option value="population">Численность населения</option>
+          <option value="investment">Инвестиции в основной капитал</option>
+        </select>
+      </div>
+      <p class="metric" id="metric-output" aria-live="polite">
+        <strong id="metric-value"></strong>
+        <span id="metric-context"></span>
+        <span id="metric-analysis"></span>
+      </p>
+      <a href="fin-digest_arctic_2025-kopija.pdf#page=6" target="_blank" rel="noopener">
+        «Развитие Арктической зоны Российской Федерации», 2025 (PDF)
+      </a>
+    </section>
+
+    <section class="panel glass" aria-labelledby="graphs-title">
+      <h2 id="graphs-title">Графики по данным источников</h2>
+      <label for="graph-choice">Выбрать график</label>
+      <select id="graph-choice">
+        <option value="ice">Морской лёд в сентябре, 1979–2025</option>
+        <option value="shipping">Грузопоток по Северному морскому пути, 2019–2024</option>
+        <option value="economy">Структура ВРП Арктической зоны РФ, 2023</option>
+      </select>
+      <figure>
+        <figcaption id="graph-unit"></figcaption>
+        <svg id="research-chart" viewBox="0 0 640 286"
+             role="img" aria-labelledby="graph-unit graph-summary"></svg>
+        <p id="graph-summary" aria-live="polite"></p>
+        <div id="graph-links"></div>
+      </figure>
+      <details>
+        <summary>Показать исходные значения</summary>
+        <table>
+          <thead>
+            <tr>
+              <th id="graph-column" scope="col"></th>
+              <th id="graph-value-column" scope="col"></th>
+            </tr>
+          </thead>
+          <tbody id="graph-values"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="panel glass" aria-labelledby="hypothesis-title">
+      <h2 id="hypothesis-title">Проверка гипотезы: технологии и нагрузка на природу</h2>
+      <p>
+        Гипотеза проекта состоит в том, что современные экологически безопасные
+        технологии могут снижать воздействие промышленной деятельности на экосистемы
+        Арктики и поддерживать её устойчивое развитие. Ниже два примера снижения
+        нагрузки с указанием того, что измерено и что рассчитано.
+      </p>
+
+      <div class="hypothesis-grid">
+        <article class="hypothesis-case">
+          <h3>Гибридная энергосистема в Коцебу, Аляска</h3>
+          <p>Период: 1 июля 2023 — 30 июня 2024 года. Показатель: литры дизеля на 1 кВт·ч выработанной электроэнергии.</p>
+
+          <figure aria-label="Расход дизеля для расчётного дизельного сценария и гибридной системы">
+            <div class="hypothesis-bar">
+              <span>Только дизель · расчётный сценарий</span>
+              <strong>0,265 л/кВт·ч</strong>
+              <span class="hypothesis-track" aria-hidden="true">
+                <span style="--length: 100%"></span>
+              </span>
+            </div>
+            <div class="hypothesis-bar">
+              <span>Гибридная система · по отчёту</span>
+              <strong>0,213 л/кВт·ч</strong>
+              <span class="hypothesis-track" aria-hidden="true">
+                <span style="--length: 80.3%"></span>
+              </span>
+            </div>
+          </figure>
+
+          <p><strong>Результат.</strong> Примерно на 20% меньше дизеля на кВт·ч общей выработки по сравнению с расчётным дизельным сценарием за тот же период.</p>
+
+          <details>
+            <summary>Как получены значения</summary>
+            <p>
+              За год использовано 1 219 298 американских галлонов дизеля.
+              Дизельная выработка составила 17 389 264 кВт·ч, общая — 21 659 492 кВт·ч.
+              Расход топлива в литрах разделён сначала на дизельную, затем на общую
+              выработку. Дизельный сценарий предполагает неизменную эффективность
+              генераторов при той же общей выработке. Исторического замера до
+              внедрения в этом сравнении нет.
+            </p>
+          </details>
+
+          <a href="https://www.akenergyauthority.org/LinkClick.aspx?fileticket=PUG4bLWTJDiwa_4uX1S45g%3D%3D&amp;portalid=0#page=95"
+             target="_blank" rel="noopener">
+            Alaska Energy Authority — статистика PCE, финансовый год 2024, с. 95
+          </a>
+        </article>
+
+        <article class="hypothesis-case">
+          <h3>Доочистка стоков в Корал-Харборе, Нунавут</h3>
+          <p>
+            Отбор проб: 21 июня — 24 сентября 2008 года. После инженерной лагуны
+            коммунальные стоки проходят через тундровый заболоченный участок к озеру.
+            Показатель: килограммы общего фосфора в сутки.
+          </p>
+
+          <figure aria-label="Расчётная суточная нагрузка фосфором на входе и выходе системы доочистки">
+            <div class="hypothesis-bar">
+              <span>До доочистки · на входе</span>
+              <strong>0,528 кг/сут</strong>
+              <span class="hypothesis-track" aria-hidden="true">
+                <span style="--length: 100%"></span>
+              </span>
+            </div>
+            <div class="hypothesis-bar">
+              <span>После доочистки · на выходе к озеру</span>
+              <strong>0,077 кг/сут</strong>
+              <span class="hypothesis-track" aria-hidden="true">
+                <span style="--length: 14.5%"></span>
+              </span>
+            </div>
+          </figure>
+
+          <p><strong>Результат.</strong> При одинаковом принятом расходе воды расчётная суточная нагрузка фосфором на выходе примерно на 85% ниже, чем на входе.</p>
+
+          <details>
+            <summary>Как получены значения</summary>
+            <p>
+              Средняя концентрация общего фосфора составила 5,5 мг/л на входе
+              и 0,8 мг/л на выходе. Нагрузка рассчитана по формуле
+              «концентрация × расход ÷ 1000» при расходе 96 м³/сут для обеих точек.
+              Фактический поток на выходе может отличаться из-за осадков,
+              испарения и притока воды. Это сравнение двух точек на одном
+              коммунальном объекте за безлёдный сезон.
+            </p>
+          </details>
+
+          <a href="https://www.sciencedirect.com/science/article/abs/pii/S0925857412001292"
+             target="_blank" rel="noopener">
+            Yates и соавторы — Ecological Engineering, 2012, таблица 1
+          </a>
+        </article>
+      </div>
+
+      <h3>Долгосрочный эффект: зима, обслуживание и отходы</h3>
+      <dl class="breakdown">
+        <dt>Работа зимой</dt>
+        <dd>
+          Годовой баланс Коцебу не показывает, сколько дизеля сэкономили именно зимой.
+          Региональный план указывает две действующие турбины и установки,
+          которым требуется ремонт. Для оценки зимнего эффекта нужны помесячная
+          выработка, простои и расход резервного дизеля. В Корал-Харборе пробы
+          брали в безлёдный сезон, поэтому зимняя эффективность доочистки неизвестна.
+        </dd>
+        <dt>Стоимость обслуживания</dt>
+        <dd>
+          В отчёте Коцебу нет нетопливных расходов. Экономию дизеля следует
+          сопоставить с ремонтом турбин, заменой аккумуляторов и доставкой запчастей.
+          Для Корал-Харбора годовая смета не приведена. В неё нужно включить отбор
+          проб, обслуживание лагуны и вывоз осадка.
+        </dd>
+        <dt>Куда уходят отходы очистки</dt>
+        <dd>
+          Часть фосфора может накапливаться в осадке и растительности.
+          Для долгосрочной оценки нужны контроль накопления, анализ осадка
+          и сведения о его хранении или утилизации после удаления.
+          В исследовании судьба осадка на этом объекте не прослежена.
+        </dd>
+      </dl>
+      <p>
+        <a href="https://www.nwabor.org/wp-content/uploads/CCAP-Energy-Plan_Sept-2026.pdf#page=46"
+           target="_blank" rel="noopener">
+          Региональный энергетический план Northwest Arctic Borough — оборудование Коцебу
+        </a>
+      </p>
+      <p>
+        <strong>Вывод по гипотезе.</strong> Примеры поддерживают гипотезу для
+        двух рассмотренных показателей нагрузки. Чтобы установить, сохраняется ли
+        эффект надолго и улучшается ли состояние экосистемы, нужны зимние и
+        многолетние наблюдения, учёт расходов и контроль отходов.
+      </p>
+    </section>
+
+    <section aria-labelledby="catalog-title">
+      <h2 class="section-title" id="catalog-title">Каталог источников</h2>
+
+      <div class="panel glass">
+        <div class="controls">
+          <label for="query">
+            Поиск по названию, году или содержанию
+            <input id="query" type="search" placeholder="Например, морской лёд">
+          </label>
+          <label for="topic">
+            Тема
+            <select id="topic">
+              <option value="">Все темы</option>
+              <option value="climate">Климат</option>
+              <option value="ice">Лёд и мерзлота</option>
+              <option value="shipping">Судоходство</option>
+              <option value="ecology">Экология</option>
+              <option value="development">Развитие и инфраструктура</option>
+            </select>
+          </label>
+          <label for="kind">
+            Тип материала
+            <select id="kind">
+              <option value="">Все материалы</option>
+              <option value="study">Исследования</option>
+              <option value="report">Доклады и документы</option>
+              <option value="data">Данные и наблюдения</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="source-choice">
+          <label for="source-choice">Выбрать источник для разбора</label>
+          <select id="source-choice"></select>
+        </div>
+        <p id="catalog-status" role="status"></p>
+      </div>
+
+      <div id="analysis" class="analysis panel glass" aria-live="polite"></div>
+      <ul id="sources" class="source-grid"></ul>
+    </section>
+  </main>
+
+  <script>
+    const digest = 'fin-digest_arctic_2025-kopija.pdf';
+
+    // ID | Название | Период | Ссылка | Темы | Тип | Что это | О чём | Почему важно
+    const catalogText = `
+digest|Развитие Арктической зоны Российской Федерации|2025|${digest}#page=6|development shipping|report|Аналитический дайджест о российской Арктике.|Сводит данные об экономике, населении, транспорте и экологии.|Позволяет сопоставить вклад разных отраслей и показатели за разные годы.
+rantanen|Rantanen и соавторы — потепление Арктики|2022|https://zenodo.org/records/8063478|climate|study|Научная статья об арктическом усилении потепления.|В 1979–2021 годах Арктика нагревалась почти в четыре раза быстрее планеты в целом.|Среднемировой показатель скрывает региональные различия. Оценка относится к изученному периоду.
+noaa|NOAA — Arctic Report Card|2025|https://arctic.noaa.gov/report-card/report-card-2025/|climate ice ecology|report|Ежегодный научный обзор состояния Арктики.|В марте 2025 года наблюдался наименьший зимний максимум распространения морского льда за 47 лет спутниковых наблюдений.|Многолетний ряд показывает, насколько необычными были ледовые условия отдельного сезона.
+nsidc|NSIDC — Sea Ice Index|Версия 4|https://nsidc.org/data/g02135/versions/4|ice|data|Открытый набор спутниковых данных.|Содержит данные о распространении и концентрации морского льда с ноября 1978 года.|Сравнение одинаковых месяцев помогает отделить сезонность от долгосрочных изменений.
+pame|PAME — судоходство в Арктике|2024|https://pame.is/images/03_Projects/ASSR/ASSR_1_-_2024_update.pdf|shipping|report|Доклад рабочей группы Арктического совета.|Использует данные о движении судов для оценки судоходной активности.|Число судов дополняет показатели массы грузов.
+ipcc|IPCC — глобальное потепление на 1,5 °C|2018|https://www.ipcc.ch/sr15/chapter/spm/|climate ice|report|Резюме специального доклада Межправительственной группы экспертов по изменению климата.|Сравнивает последствия потепления на 1,5 и 2 °C, в том числе для арктического льда.|Показывает, какое значение полградуса имеет для Арктики.
+amap-ecosystems|AMAP — изменение климата и арктические экосистемы|2026|https://www.amap.no/documents/doc/climate-change-impacts-on-arctic-ecosystems-and-associated-climate-feedbacks/3899|climate ecology|report|Оценка программы AMAP.|Рассматривает влияние климата на экосистемы и климатические обратные связи.|Связывает наблюдения за климатом с изменениями среды обитания.
+amap-methane|AMAP — выбросы метана и климат Арктики|2026|https://www.amap.no/documents/doc/amap-policy-brief-methane-emissions-trends-and-the-arctic-climate-response/3904|climate ecology|report|Аналитическая записка AMAP.|Рассматривает тенденции выбросов метана и реакцию арктического климата.|Помогает оценить роль метана в региональном потеплении.
+amap-isotopes|AMAP — стабильные изотопы ртути|2026|https://www.amap.no/documents/doc/amap-technical-report-using-mercury-stable-isotopes-to-advance-mercury-research-and-monitoring-in-the-arctic/3902|ecology|report|Технический доклад о мониторинге ртути.|Описывает применение изотопов для изучения переноса и превращений ртути.|Изотопный состав помогает различать источники загрязнения.
+amap-plastic|AMAP — пластик и арктические организмы|2025–2026|https://www.amap.no/documents/doc/the-effects-of-plastic-pollution-on-arctic-biota/3890|ecology|report|Оценка воздействия пластикового загрязнения.|Рассматривает контакт организмов с пластиком и последствия такого воздействия.|Помогает различать наличие пластика и доказанный вред организму или популяции.
+strategy|Стратегия развития Арктической зоны РФ|2026|https://www.garant.ru/products/ipo/prime/doc/415252145/|development|report|Публикация стратегического документа в правовой базе.|Описывает приоритеты политики и развития Арктической зоны.|Позволяет сопоставить заявленные цели с фактическими показателями региона.
+shipping-impacts|Причины и экологические последствия арктического судоходства|2026|https://www.nature.com/articles/s43017-026-00790-2|shipping ecology|study|Научная публикация о судоходстве.|Рассматривает причины изменения судоходной активности и её воздействие на среду.|Помогает оценивать рост трафика вместе с нагрузкой на экосистемы.
+council-shipping|Арктический совет — рост судоходства|2026|https://arctic-council.org/news/increase-in-arctic-shipping/|shipping|report|Обзорная публикация Арктического совета.|Объясняет, как меняется судоходная активность в Арктике.|Даёт контекст перед сравнением подробных рядов PAME.
+earthdata|NASA Earthdata — поиск спутниковых данных|Архив|https://search.earthdata.nasa.gov/|climate ice ecology|data|Каталог данных наблюдения Земли.|Позволяет искать продукты по региону, датам, инструменту и измеряемой величине.|Помогает проверить период, покрытие и разрешение исходных данных.
+worldview|NASA Worldview — спутниковые изображения|Архив|https://worldview.earthdata.nasa.gov/|climate ice ecology|data|Интерактивная карта спутниковых наблюдений NASA.|Показывает снимки и тематические слои за выбранные даты.|Подходит для наглядного сравнения ледовых условий. Для расчёта тренда лучше взять числовой ряд.
+arctica-m|Арктика-М — наблюдение высоких широт|Архив|https://arctic.ntsomz.ru/|climate ice|data|Информационный ресурс проекта «Арктика-М».|Описывает спутниковые наблюдения за погодой и окружающей средой в высоких широтах.|Объясняет, как дистанционные наблюдения дополняют наземную сеть.
+chinare|Китайский центр арктических и антарктических данных|Архив|https://www.chinare.org.cn/data-center/data-resource|climate ice ecology|data|Каталог китайских полярных программ.|Собирает материалы наблюдений и экспедиций.|Экспедиционные измерения дополняют спутниковую картину данными в конкретных точках.
+china-expeditions|Данные китайских арктических экспедиций|1999–2021|https://doi.org/10.57760/sciencedb.j00001.01168|climate ice|data|Запись набора данных арктических экспедиций.|Описывает экспедиционные наблюдения за 1999–2021 годы.|Помогает искать измерения в нужных районах с учётом дат и маршрутов.
+polar-climate|Состояние полярного климата в 2024 году|2025|https://www.sciencedirect.com/science/article/pii/S1674927825001200|climate ice|study|Научный обзор состояния полярного климата.|Обобщает полярные наблюдения за 2024 год.|Даёт основу для сопоставления с годовыми обзорами других периодов.
+msu-geology|МГУ — геологическое изучение Арктического океана|Архив|https://geol.msu.ru/nauka/geologicheskoe-izuchenie-arkticheskogo-okeana/|development|report|Страница научного направления геологического факультета МГУ.|Описывает исследования строения Арктического океана.|Даёт контекст для понимания строения арктического шельфа и морского дна.
+gtnp|GTN-P — глобальная сеть мониторинга мерзлоты|Архив|https://data.gtn-p.org/|ice climate|data|Портал международной сети мониторинга мерзлоты.|Собирает данные о температуре грунта и сезонном протаивании.|Позволяет сравнивать полевые измерения с картами и модельными оценками.
+esa-permafrost|ESA Permafrost CCI — проверка данных о мерзлоте|2025|https://climate.esa.int/media/documents/CCI_PERMA_PVIR_v5.1_2025.pdf|ice climate|report|Документ о проверке климатического продукта ESA.|Описывает, как оценки мерзлоты сопоставляют с наблюдениями.|Помогает понять ограничения карты при работе с отдельной площадкой.
+caff-index|CAFF — индекс изменений численности арктических видов|Архив|https://www.caff.is/work/projects/arctic-species-trend-index/|ecology|data|Проект по обобщению наблюдений за арктическими популяциями.|Объединяет ряды наблюдений за разными видами в общий показатель.|Общую тенденцию можно затем проверить по отдельным видам и районам.
+caff-assessment|CAFF — оценка биоразнообразия Арктики|Архив|https://caff.is/work/projects/arctic-biodiversity-assessment/|ecology|report|Научная оценка состояния арктического биоразнообразия.|Охватывает виды, экосистемы и факторы, влияющие на их состояние.|Даёт основу для международного сравнения и показывает пробелы в наблюдениях.
+caff-monitoring|CAFF — мониторинг арктического биоразнообразия|Программа|https://www.caff.is/work/approach/monitoring/|ecology|report|Описание программы циркумполярного мониторинга.|Показывает, как согласуются наблюдения за экосистемами.|Общие методы позволяют сравнивать данные разных стран и периодов.
+caff-protected|CAFF — охраняемые территории Арктики|Архив|https://www.caff.is/work/projects/arctic-protected-areas/|ecology development|data|Проект по сбору сведений об охраняемых территориях.|Показывает, какие районы включены в систему охраны.|Границы позволяют оценить охват экосистем. Для оценки эффективности нужны отдельные данные.
+hjort|Hjort и соавторы — риски для инфраструктуры в зоне мерзлоты|2018|https://doi.org/10.1038/s41467-018-07557-4|ice development|study|Научная работа о рисках для арктической инфраструктуры.|Сопоставляет прогноз изменений мерзлоты с местами размещения инфраструктуры.|Помогает выделить территории для наблюдений и адаптации.
+permafrost-infrastructure|Деградация мерзлоты и инфраструктура|2022|https://doi.org/10.1038/s43017-021-00247-8|ice development|study|Научный обзор деградации мерзлоты.|Рассматривает воздействие изменений грунта на инфраструктуру и варианты адаптации.|Объясняет, почему при проектировании важны температура и режим протаивания грунта.
+thermosiphons|Термосифоны для охлаждения грунта в Канаде|2024|https://www.permafrost.org/wp-content/uploads/ICOP2024_159_Stevens_7B.pdf|ice development|study|Материал конференции по многолетней мерзлоте.|Рассматривает применение термосифонов для отвода тепла из грунта.|Даёт пример защиты оснований сооружений от протаивания.
+polar-code|IMO — Международный полярный кодекс|Нормы|https://www.imo.org/en/ourwork/safety/pages/polar-code.aspx|shipping ecology|report|Международный кодекс эксплуатации судов в полярных водах.|Охватывает безопасность судоходства и предотвращение загрязнения.|Позволяет проверить конкретные требования к полярному плаванию.
+heavy-fuel|Ограничения на тяжёлое топливо в арктических водах|2024|https://www.gov.uk/government/publications/mgn-704-mf-prevention-of-oil-pollution-prohibition-on-the-use-and-carriage-for-use-of-heavy-fuel-oil-in-arctic-waters|shipping ecology|report|Руководство британской морской администрации.|Разъясняет требования к использованию и перевозке тяжёлого топлива для использования в Арктике.|Помогает проверить область действия, сроки и исключения из правил.
+itopf|ITOPF — статистика разливов нефти с танкеров|2025|https://www.itopf.org/knowledge-resources/data-statistics/oil-tanker-spill-statistics-2025/|shipping ecology|data|Международная статистика танкерных разливов.|Содержит данные о числе и масштабах разливов.|Даёт глобальный фон. Для оценки риска в Арктике нужны также местные данные о трафике и льде.
+tuvaijuittuq|Тувайюиттук — морская охраняемая акватория|Проект|https://www.dfo-mpo.gc.ca/oceans/mpa-zpm/tuvaijuittuq/index-eng.html|ecology ice|report|Официальное описание канадской морской охраняемой акватории.|Рассказывает о природных особенностях района и целях его охраны.|Даёт пример охраны экосистемы, тесно связанной со льдом.
+tuvaijuittuq-report|Тувайюиттук — годовой отчёт|2024|https://www.dfo-mpo.gc.ca/publications/oceans/mpaannualreports-rapportsannuelszpm/2024/tuvaijuittuq-eng.html|ecology development|report|Годовой отчёт об управлении охраняемой акваторией.|Описывает мероприятия за отчётный период.|Позволяет сопоставить заявленные цели с проведёнными мероприятиями.
+mosj|MOSJ — мониторинг Шпицбергена и Ян-Майена|Архив|https://mosj.no/en/|ecology climate ice|data|Норвежский портал мониторинга окружающей среды.|Публикует региональные показатели климата, экосистем и воздействия человека.|Длинные ряды помогают изучать этот регион с учётом его географического охвата.
+plastic-study|Пластиковое загрязнение в Арктике|2022|https://doi.org/10.1038/s43017-022-00279-8|ecology|study|Научный обзор пластикового загрязнения.|Рассматривает источники пластика, пути переноса и присутствие в арктической среде.|Помогает понять, как пластик попадает в удалённые районы.
+pops-human|Стойкие органические загрязнители у населения Арктики|2024|https://doi.org/10.1080/22423982.2024.2392405|ecology|study|Научная публикация о воздействии стойких загрязнителей.|Рассматривает присутствие таких веществ у населения арктических регионов.|Дополняет измерения загрязнения воды, воздуха и биоты данными о воздействии на человека.
+noaa-tundra|NOAA — озеленение тундры|2025|https://arctic.noaa.gov/report-card/report-card-2025/tundra-greenness-2025/|climate ecology|report|Тематическая глава Arctic Report Card.|Анализирует спутниковые показатели состояния тундровой растительности.|Спутники показывают, где тундра зеленеет или буреет. Для выяснения причин нужны дополнительные наблюдения.
+biskaborn|Biskaborn и соавторы — потепление мерзлоты|2019|https://doi.org/10.1038/s41467-018-08240-4|ice climate|study|Научная статья об изменении температуры мерзлоты.|Сопоставляет наблюдения за температурой грунта на разных площадках.|Даёт прямой показатель состояния грунта.
+polar-bear|IUCN — состояние популяций белого медведя|Обновляемые данные|https://www.iucn-pbsg.org/population-status/|ecology ice|data|Сводка экспертной группы IUCN.|Показывает доступные оценки состояния отдельных субпопуляций.|Помогает увидеть различия между районами и пробелы в наблюдениях.
+calm|CALM — мониторинг сезонного протаивания грунта|Программа|https://nna-co.org/node/727|ice climate|data|Программа наблюдений за сезонно протаивающим слоем грунта.|Измеряет глубину, на которую грунт протаивает в тёплый сезон.|Дополняет данные о температуре мерзлоты сведениями об изменениях у поверхности.
+amap-mercury|AMAP — оценка загрязнения Арктики ртутью|2021|https://www.amap.no/documents/download/6888/inline|ecology|report|Оценочный доклад программы AMAP.|Рассматривает источники, перенос и накопление ртути.|Помогает понять, как загрязнение попадает в удалённые районы и пищевые цепи.
+amap-pops|AMAP — стойкие органические загрязнители|2020|https://www.amap.no/documents/download/6891/inline|ecology|report|Оценка AMAP по стойким органическим загрязнителям.|Сводит наблюдения за веществами, которые долго сохраняются в среде.|Многолетние данные позволяют оценивать изменения после введения ограничений.
+nasem-spills|Национальные академии США — реагирование на разливы в Арктике|2014|https://www.nationalacademies.org/read/18625/chapter/5|ecology shipping|report|Глава экспертного доклада о нефтяных разливах.|Рассматривает способы реагирования в арктических условиях.|Помогает учитывать лёд, погоду и доступность района при оценке возможностей ликвидации разлива.
+econor|ECONOR — экономика Севера|2025|https://www.ssb.no/en/natur-og-miljo/miljoregnskap/artikler/the-economy-of-the-north--econor-2025|development|report|Международный сравнительный доклад об экономике северных регионов.|Сопоставляет экономические и социальные показатели разных территорий.|Даёт международный контекст российским данным с учётом границ и методик подсчёта.
+iaea-smr|МАГАТЭ — каталог малых модульных реакторов|2024|https://conferences.iaea.org/event/414/attachments/18654/34778/SMR_catalogue_2024.pdf|development|report|Международный справочник по проектам малых модульных реакторов.|Описывает характеристики проектов и стадии разработки.|Даёт материал для сравнения энергетических решений для удалённых территорий.
+gistemp|NASA GISTEMP — глобальная температура поверхности|Обновляемые данные|https://data.giss.nasa.gov/gistemp/|climate|data|Температурный набор данных NASA.|Публикует ряды и карты температурных аномалий.|Даёт глобальную точку сравнения для Арктики при одинаковых периодах и базах расчёта.
+berkeley-earth|Berkeley Earth — температурные ряды|Обновляемые данные|https://berkeleyearth.org/data/|climate|data|Независимый набор данных температуры поверхности Земли.|Предоставляет температурные ряды и пространственные оценки.|Сравнение с NASA помогает проверить, насколько оценка тренда зависит от выбранного набора.
+era5|Copernicus — климатический реанализ ERA5|Обновляемые данные|https://cds.climate.copernicus.eu/|climate ice|data|Каталог Copernicus с доступом к ERA5.|Реанализ ERA5 объединяет наблюдения и атмосферную модель для получения согласованных полей погоды и климата.|Помогает исследовать районы с редкой сетью станций.
+pame-astd|PAME ASTD — данные о движении судов|Портал данных|https://www.pame.is/ourwork/arctic-shipping/astd/|shipping ecology|data|Система данных об арктическом судоходстве.|Позволяет изучать распределение движения судов и его изменение во времени.|Дополняет сведения о грузопотоке данными о том, где сосредоточено движение.
+    `;
+
+    const catalog = catalogText.trim().split('\n').map(line => {
+      const [id, title, period, url, topics, kind, what, about, why] = line.trim().split('|');
+      return { id, title, period, url, topics: topics.split(' '), kind, what, about, why };
+    });
+
+    const byId = new Map(catalog.map(entry => [entry.id, entry]));
+    const kindLabels = {
+      data: 'Данные и наблюдения',
+      report: 'Доклад или документ',
+      study: 'Исследование'
+    };
+
+    const topicBriefs = {
+      '': [
+        'Обзор каталога',
+        'Выбери тему для краткого обзора или конкретный источник для разбора.',
+        []
+      ],
+      climate: [
+        'Климат: долгосрочный тренд и условия отдельного года',
+        'Работа Rantanen и соавторов измеряет темп потепления за 1979–2021 годы. Доклад NOAA описывает условия 2025 года. Вместе они помогают рассматривать отдельный год в контексте длительных изменений.',
+        ['rantanen', 'noaa']
+      ],
+      ice: [
+        'Морской лёд и мерзлота требуют разных измерений',
+        'NSIDC ведёт спутниковый ряд по морскому льду с 1978 года. Состояние мерзлоты оценивают по температуре грунта и глубине протаивания.',
+        ['nsidc', 'gtnp', 'biskaborn']
+      ],
+      shipping: [
+        'Судоходство: грузопоток и движение судов',
+        'Грузопоток Северного морского пути вырос с 31,5 млн т в 2019 году до 37,9 млн т в 2024-м. Материалы PAME дополняют эту статистику данными о движении судов.',
+        ['digest', 'pame-astd']
+      ],
+      ecology: [
+        'Экология: состояние среды и реакция организмов',
+        'NOAA описывает климат и ледовые условия, AMAP связывает изменения среды с экосистемами, а мониторинг CAFF позволяет изучать динамику популяций.',
+        ['noaa', 'amap-ecosystems', 'caff-index']
+      ],
+      development: [
+        'Развитие: структура экономики и риски для инфраструктуры',
+        'В 2023 году добыча создала 57,6% ВРП российской Арктики. Экономические показатели полезно сопоставлять с исследованиями инфраструктурных рисков, в том числе деградации мерзлоты.',
+        ['digest', 'econor', 'hjort']
+      ]
+    };
+
+    const indicators = {
+      economy: [
+        '9,7 трлн ₽', 'ВРП Арктической зоны РФ в 2023 году',
+        'На добывающую промышленность пришлось 57,6% ВРП региона.'
+      ],
+      shipping: [
+        '37,9 млн т', 'Грузопоток по Северному морскому пути в 2024 году',
+        'В 2019 году грузопоток составлял 31,5 млн т. За пять лет он вырос примерно на 20%.'
+      ],
+      population: [
+        '−3%', 'Изменение численности населения Арктической зоны РФ с 2019 по 2023 год',
+        'Это результат по всей Арктической зоне. Для объяснения причин нужны данные о миграции, рождаемости и смертности.'
+      ],
+      investment: [
+        '9,4%', 'Доля Арктической зоны РФ в инвестициях в основной капитал России в 2023 году',
+        'На Арктическую зону пришлось чуть меньше десятой части общероссийского объёма таких инвестиций.'
+      ]
+    };
+
+    const ice = [
+      7.05, 7.67, 7.14, 7.30, 7.39, 6.81, 6.70, 7.41, 7.28, 7.37,
+      7.01, 6.14, 6.47, 7.47, 6.40, 7.14, 6.08, 7.58, 6.69, 6.54,
+      6.12, 6.25, 6.73, 5.83, 6.12, 5.98, 5.50, 5.86, 4.27, 4.69,
+      5.26, 4.87, 4.56, 3.57, 5.21, 5.22, 4.62, 4.53, 4.82, 4.79,
+      4.36, 4.00, 4.95, 4.90, 4.38, 4.35, 4.75
+    ];
+
+    const graphs = {
+      ice: {
+        title: 'Средняя сентябрьская площадь распространения морского льда',
+        unit: 'млн км²', column: 'Год', max: 8, type: 'line',
+        values: ice.map((value, index) => [String(1979 + index), value]),
+        summary: 'Среднее за 1979–1988 годы составило 7,21 млн км², а за 2016–2025 годы — 4,58 млн км². Разница — около 36%. Это среднемесячные значения за сентябрь, поэтому они могут отличаться от суточного минимума.',
+        links: [
+          ['NSIDC Sea Ice Index v4 — сентябрьский ряд CSV',
+           'https://noaadata.apps.nsidc.org/NOAA/G02135/north/monthly/data/N_09_extent_v4.0.csv']
+        ]
+      },
+      shipping: {
+        title: 'Грузопоток по Северному морскому пути',
+        unit: 'млн т', column: 'Год', max: 40, type: 'bar',
+        values: [
+          ['2019', 31.5], ['2020', 33.0], ['2021', 34.9],
+          ['2022', 34.1], ['2023', 36.3], ['2024', 37.9]
+        ],
+        summary: 'С 2019 по 2024 год грузопоток вырос на 6,4 млн тонн, или примерно на 20%. В 2022 году он снизился по сравнению с 2021-м, затем рост возобновился.',
+        links: [
+          ['Дайджест АЗРФ — значения за 2019–2023 годы (PDF)', digest + '#page=46'],
+          ['Дайджест АЗРФ — значение за 2024 год (PDF)', digest + '#page=6']
+        ]
+      },
+      economy: {
+        title: 'Доли отраслей в ВРП Арктической зоны РФ в 2023 году',
+        unit: '%', column: 'Отрасль', max: 60, type: 'bar',
+        values: [['Добыча', 57.6], ['Обработка', 9.3], ['Строительство', 6.4], ['Транспорт', 4.7], ['Прочее', 22]],
+        summary: 'Добыча полезных ископаемых обеспечила 57,6% ВРП. «Обработка» означает обрабатывающие производства, «Транспорт» — транспортировку и хранение. «Прочее» — доля остальных отраслей, рассчитанная по разности.',
+        links: [
+          ['Дайджест АЗРФ — структура ВРП в 2023 году (PDF)', digest + '#page=22']
+        ]
+      }
+    };
+
+    const get = id => document.getElementById(id);
+    const query = get('query');
+    const topic = get('topic');
+    const kind = get('kind');
+    const sourceChoice = get('source-choice');
+    const sourceList = get('sources');
+    const analysis = get('analysis');
+    const metric = get('metric');
+    const graphChoice = get('graph-choice');
+    const chart = get('research-chart');
+    const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+
+    function normalize(text) {
+      return text.toLocaleLowerCase('ru').replace(/ё/g, 'е');
+    }
+
+    function makeLink(text, url) {
+      const link = document.createElement('a');
+      link.textContent = text;
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      return link;
+    }
+
+    function animatePanel(panel) {
+      panel.classList.remove('animate');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => panel.classList.add('animate'));
+      });
+    }
+
+    function buildBreakdown(entry) {
+      const list = document.createElement('dl');
+      list.className = 'breakdown';
+
+      const fields = [
+        ['Что это', entry.what],
+        ['О чём', entry.about],
+        ['Почему важно', entry.why]
+      ];
+
+      for (const [label, text] of fields) {
+        const heading = document.createElement('dt');
+        const detail = document.createElement('dd');
+        heading.textContent = label;
+        detail.textContent = text;
+        list.append(heading, detail);
+      }
+
+      return list;
+    }
+
+    function buildCard(entry) {
+      const card = document.createElement('li');
+      card.className = 'source glass';
+      const meta = document.createElement('span');
+      meta.className = 'source-meta';
+      meta.textContent = `${kindLabels[entry.kind]} · ${entry.period}`;
+      const heading = document.createElement('h3');
+      heading.append(makeLink(entry.title, entry.url));
+      card.append(meta, heading, buildBreakdown(entry));
+      return card;
+    }
+
+    function renderAnalysis() {
+      const entry = byId.get(sourceChoice.value);
+      const heading = document.createElement('h3');
+
+      if (entry) {
+        heading.textContent = entry.title;
+        analysis.replaceChildren(
+          heading,
+          buildBreakdown(entry),
+          makeLink('Открыть оригинал', entry.url)
+        );
+      } else {
+        const [title, text, related] = topicBriefs[topic.value];
+        const description = document.createElement('p');
+        heading.textContent = title;
+        description.textContent = text;
+        analysis.replaceChildren(heading, description);
+
+        if (related.length) {
+          const links = document.createElement('p');
+
+          for (const id of related) {
+            const source = byId.get(id);
+            if (links.childNodes.length) links.append(' · ');
+            links.append(makeLink(source.title, source.url));
+          }
+
+          analysis.append(links);
+        }
+      }
+
+      animatePanel(analysis);
+    }
+
+    function renderCatalog() {
+      const terms = normalize(query.value).trim().split(/\s+/).filter(Boolean);
+      const visible = catalog.filter(entry => {
+        if (topic.value && !entry.topics.includes(topic.value)) return false;
+        if (kind.value && entry.kind !== kind.value) return false;
+
+        const searchText = normalize([
+          entry.title, entry.period, entry.what, entry.about, entry.why
+        ].join(' '));
+
+        return terms.every(term => searchText.includes(term));
+      });
+
+      const previousChoice = sourceChoice.value;
+      const options = visible.map(entry => new Option(entry.title, entry.id));
+
+      sourceChoice.replaceChildren(new Option('Обзор темы', ''), ...options);
+      sourceChoice.disabled = visible.length === 0;
+      sourceChoice.value = visible.some(entry => entry.id === previousChoice)
+        ? previousChoice
+        : '';
+
+      sourceList.replaceChildren(...visible.map(buildCard));
+
+      get('catalog-status').textContent = visible.length
+        ? `Показано источников: ${visible.length} из ${catalog.length}`
+        : 'Источники не найдены. Измени поиск или фильтры.';
+
+      renderAnalysis();
+    }
+
+    function renderMetric() {
+      const [value, context, description] = indicators[metric.value];
+      get('metric-value').textContent = value;
+      get('metric-context').textContent = context;
+      get('metric-analysis').textContent = description;
+      animatePanel(get('metric-output'));
+    }
+
+    function svgNode(tag, attributes, text) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+
+      for (const [name, value] of Object.entries(attributes)) {
+        node.setAttribute(name, value);
+      }
+
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderChart() {
+      const graph = graphs[graphChoice.value];
+      const rows = graph.values;
+      const isLine = graph.type === 'line';
+      const left = 54;
+      const width = 568;
+      const bottom = 240;
+      const height = 216;
+      const step = width / (isLine ? rows.length - 1 : rows.length);
+      const x = index => left + step * (index + (isLine ? 0 : .5));
+      const y = value => bottom - value * height / graph.max;
+
+      chart.replaceChildren();
+
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = graph.max * tick / 4;
+
+        chart.append(
+          svgNode('line', {
+            x1: left, x2: left + width, y1: y(value), y2: y(value),
+            stroke: '#7096a5', opacity: .4
+          }),
+          svgNode('text', {
+            x: left - 8, y: y(value) + 4, fill: '#c4dbe6',
+            'text-anchor': 'end', 'font-size': 14
+          }, number.format(value))
+        );
+      }
+
+      if (isLine) {
+        chart.append(svgNode('polyline', {
+          points: rows.map((row, index) => `${x(index)},${y(row[1])}`).join(' '),
+          fill: 'none', stroke: '#94e9ff', 'stroke-width': 3,
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+        }));
+      }
+
+      rows.forEach(([label, value], index) => {
+        if (!isLine) {
+          const bar = svgNode('rect', {
+            x: x(index) - step * .26, y: y(value), width: step * .52,
+            height: bottom - y(value), rx: 5, fill: '#80d8ef'
+          });
+
+          bar.append(svgNode('title', {}, `${label}: ${number.format(value)} ${graph.unit}`));
+
+          chart.append(bar, svgNode('text', {
+            x: x(index), y: y(value) - 7, fill: '#eef9ff',
+            'text-anchor': 'middle', 'font-size': 14
+          }, number.format(value)));
+        }
+
+        if (!isLine || [0, 10, 20, 30, 40, rows.length - 1].includes(index)) {
+          const anchor = isLine && index === 0
+            ? 'start'
+            : isLine && index === rows.length - 1 ? 'end' : 'middle';
+
+          chart.append(svgNode('text', {
+            x: x(index), y: 266, fill: '#c4dbe6',
+            'text-anchor': anchor, 'font-size': 13
+          }, label));
+        }
+      });
+
+      get('graph-unit').textContent = `${graph.title}, ${graph.unit}`;
+      get('graph-summary').textContent = graph.summary;
+      get('graph-column').textContent = graph.column;
+      get('graph-value-column').textContent = `Значение, ${graph.unit}`;
+      get('graph-links').replaceChildren(
+        ...graph.links.map(([text, url]) => makeLink(text, url))
+      );
+
+      const body = get('graph-values');
+      body.replaceChildren();
+
+      for (const [label, value] of rows) {
+        const row = body.insertRow();
+        const header = document.createElement('th');
+        header.scope = 'row';
+        header.textContent = label;
+        row.append(header);
+        row.insertCell().textContent = number.format(value);
+      }
+    }
+
+    query.addEventListener('input', renderCatalog);
+    topic.addEventListener('change', () => {
+      sourceChoice.value = '';
+      renderCatalog();
+    });
+    kind.addEventListener('change', renderCatalog);
+    sourceChoice.addEventListener('change', renderAnalysis);
+    metric.addEventListener('change', renderMetric);
+    graphChoice.addEventListener('change', () => {
+      renderChart();
+      animatePanel(chart);
+    });
+
+    renderMetric();
+    renderChart();
+    renderCatalog();
+  </script>
+<footer style="padding: 18px 16px; background: #071a25; color: #eaf5fa; text-align: center; font: 14px/1.5 system-ui, sans-serif;">
+  <p style="margin: 0; color: inherit;">
+    Автор сайта — Иван Костюк, 10 «А» класс, МБОУ «СОШ № 6», г. Нефтеюганск.
+  </p>
+  <p lang="en" style="margin: 4px 0 0; color: inherit;">
+    <strong>Copyright Reserved</strong> · Kostyuk Ivan
+  </p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARCTIC° — Устойчивое развитие</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{color-scheme:dark;--ink:#f3f9ff;--muted:#bad0dd;--cyan:#5cdbef;--glass:rgba(5,25,40,.91);--line:rgba(184,224,245,.32)}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#041522;overflow:hidden}
+    .page{position:relative;width:100%;height:100%;min-height:560px;overflow:hidden;background:#041522}
+    #map{position:absolute;inset:0;z-index:0;background:#092534}
+    .map-shade{position:absolute;inset:0;z-index:410;pointer-events:none;background:linear-gradient(180deg,rgba(2,15,27,.42),transparent 22%,transparent 78%,rgba(2,15,27,.27))}
+    .topbar{position:absolute;z-index:900;top:14px;left:4%;right:4%;min-height:66px;display:flex;align-items:center;justify-content:space-between;padding:8px 18px 8px 28px;border:1px solid var(--line);border-radius:40px;background:rgba(3,16,28,.86);backdrop-filter:blur(14px)}
+    .logo{color:#fff;font-size:24px;font-weight:700;letter-spacing:1px;text-decoration:none}.nav{display:flex;align-items:center;gap:8px}.nav a{color:#f5f9ff;text-decoration:none;padding:12px 17px;border-radius:26px;white-space:nowrap}.nav a:hover,.nav a.active{background:rgba(153,218,245,.2)}.actions{display:flex;align-items:center;gap:14px}.menu{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);color:white;background:rgba(104,173,204,.18);font-size:20px;cursor:pointer}
+    .glass{border:1px solid rgba(203,237,255,.38);background:var(--glass);box-shadow:0 12px 36px #0006,inset 0 1px #ffffff12;backdrop-filter:blur(16px);border-radius:25px}
+    .card{position:absolute;z-index:620;width:min(360px,calc(100vw - 32px));padding:19px 18px;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s ease;will-change:transform,opacity}
+    .left-card{left:2%;top:105px}.right-card{right:2%;top:105px}.bottom-left{left:2%;bottom:3%;width:min(410px,calc(100vw - 32px))}.bottom-right{right:2%;bottom:3%;width:min(370px,calc(100vw - 32px))}
+    .card.closed-left{transform:translateX(calc(-100% - 35px));opacity:0;pointer-events:none}.card.closed-right{transform:translateX(calc(100% + 35px));opacity:0;pointer-events:none}
+    .card h1,.card h2{margin:0 0 10px}.card h1{font-size:22px;line-height:1.15}.card h2{font-size:17px}.card p{margin:0;color:#c7dce6;font-size:13px;line-height:1.5}.eyebrow{margin-bottom:8px;color:#84e4f2;font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.tag{display:inline-flex;margin-top:12px;padding:7px 10px;border:1px solid #65deef88;border-radius:18px;color:#a8f0fa;font-size:11px}
+    .layer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:7px 0;border-bottom:1px solid #ffffff20;color:#e3f0f7;font-size:13px;cursor:pointer}.layer-row:last-of-type{margin-bottom:8px}.switch{appearance:none;position:relative;width:40px;height:23px;flex:none;margin:0;border:0;border-radius:20px;background:#a5c1ce66;cursor:pointer;transition:background .2s}.switch:before{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#eef6fb;transition:transform .2s}.switch:checked{background:#54cde5;box-shadow:0 0 14px #54cde580}.switch:checked:before{transform:translateX(17px)}.note{font-size:10px!important;line-height:1.45!important;color:#9eb8c7!important;border-top:1px solid #ffffff20;padding-top:10px;margin-top:10px!important}
+    .topic{display:flex;gap:11px;align-items:flex-start;width:100%;margin-top:7px;padding:10px;border:1px solid transparent;border-radius:15px;background:#d9f4ff0b;color:var(--ink);text-align:left;cursor:pointer;font:inherit}.topic:hover,.topic.selected{background:#3da3be25;border-color:#72ddec88}.topic-icon{width:29px;height:29px;display:grid;place-items:center;flex:none;border-radius:10px;background:linear-gradient(145deg,#53bfd7,#123c53)}.topic strong{display:block;font-size:13px;margin:1px 0 4px}.topic small{display:block;color:#b8ceda;line-height:1.4;font-size:11px}
+    .card-close{position:absolute;right:9px;top:8px;width:30px;height:30px;border:1px solid #b9eaff66;border-radius:50%;background:#c9eeff18;color:white;font:20px/1 Arial,sans-serif;cursor:pointer}.card-close:hover{background:#318ca477}
+    .research-overlay{position:fixed;inset:0;z-index:1800;display:grid;place-items:center;padding:24px;background:rgba(1,11,20,.78);backdrop-filter:blur(5px)}.research-overlay[hidden]{display:none}.research-dialog{position:relative;width:min(560px,100%);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:24px;border:1px solid #70dced88;border-radius:24px;background:rgba(5,29,44,.98);box-shadow:0 20px 70px #000b}.research-dialog h2{margin:0 42px 15px 0;font-size:21px;color:#effaff}.research-dialog h3{margin:18px 0 8px;font-size:14px;color:#8ce7f1}.research-dialog p{margin:0 0 12px;color:#c5dbe5;font-size:13px;line-height:1.55}.research-dialog a{display:block;margin-top:9px;color:#b8eff7;font-size:13px;line-height:1.4;text-decoration:underline;text-underline-offset:2px}.research-dialog a:hover{color:white}.research-dialog ul{margin:0 0 14px;padding-left:20px;color:#c5dbe5;font-size:13px;line-height:1.55}.research-dialog li{margin:5px 0}@media(max-width:560px){.research-overlay{padding:12px}.research-dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:19px}.research-dialog h2{font-size:18px}.research-dialog p,.research-dialog a{font-size:12px}}
+    .action-row{display:flex;gap:8px;margin-top:13px}.pill{border:1px solid #6be4f077;border-radius:18px;background:#1f718333;color:#eafaff;padding:8px 11px;font:600 12px Arial,sans-serif;cursor:pointer}.pill:hover{background:#318ca455}
+    .reopen{position:absolute;z-index:750;display:none;align-items:center;gap:6px;padding:9px 12px;border:1px solid #b9eaff77;border-radius:22px;background:rgba(5,25,40,.95);backdrop-filter:blur(12px);box-shadow:0 6px 20px #00101e77;color:#eef8ff;font:600 12px Arial,sans-serif;cursor:pointer;white-space:nowrap}.reopen.visible{display:flex}.reopen:hover{background:#17617a}
+    #openLayers,#openPrinciples{left:12px;top:34%}#openPrinciples{top:41%}#openAbout{right:12px;top:34%}#openWhy{right:12px;bottom:15%}#openInfo{left:12px;bottom:15%}
+    .page.principles-active #openLayers,.page.layers-active #openPrinciples{z-index:610}
+    .info-label{font-size:11px;color:#87deec}.info-title{margin:7px 0;font-size:18px;line-height:1.2}.info-meta{font-size:11px;color:#c4d9e3;line-height:1.35;max-width:34ch}.status{margin-top:8px;color:#ffd69a;font-size:11px;line-height:1.4}.credits{position:absolute;z-index:720;left:50%;bottom:10px;transform:translateX(-50%);max-width:70vw;padding:6px 10px;border:1px solid #ffffff22;border-radius:15px;background:#031826c9;color:#b4cad5;font-size:10px;text-align:center;pointer-events:none}
+    .leaflet-tooltip.protected-tooltip{background:rgba(5,25,40,.96);border:1px solid #78dff0;color:#f3f9ff;border-radius:12px;padding:8px 11px;box-shadow:0 8px 24px #0008;font:600 12px Arial,sans-serif}.leaflet-tooltip.protected-tooltip:before{border-top-color:#78dff0}
+    .leaflet-control-zoom a{background:#0b2a3c!important;color:white!important;border-color:#9bd5ea55!important}.leaflet-top.leaflet-right{top:34%;right:1.5%}.leaflet-bottom.leaflet-right{display:none}
+    @media(max-width:850px){.topbar{left:12px;right:12px;padding:7px 12px}.nav a{display:none}.nav a.active{display:block;padding:10px 12px}.actions{gap:8px}.left-card{left:12px;top:92px}.right-card{right:12px;top:92px}.bottom-left{left:12px;bottom:14px;width:min(340px,calc(100vw - 24px))}.bottom-right{right:12px;bottom:14px;width:min(330px,calc(100vw - 24px))}.card{padding:14px}.card h1{font-size:18px}.card h2{font-size:15px}.card p{font-size:12px}.layer-row{font-size:12px;min-height:40px}.topic{padding:8px}.leaflet-top.leaflet-right{top:43%;right:8px}.reopen{font-size:10px;padding:8px 10px}#openLayers,#openPrinciples{left:5px;top:28%}#openPrinciples{top:35%}#openAbout{right:5px;top:28%}#openWhy{right:5px;bottom:19%}#openInfo{left:5px;bottom:19%}}
+    @media(max-width:560px){.topbar{min-height:56px}.logo{font-size:20px}.actions span{font-size:12px}.card{width:min(290px,calc(100vw - 24px))}.left-card{left:10px;top:80px}.right-card{right:10px;top:80px}.bottom-left{left:10px;width:calc(100vw - 20px);bottom:11px}.bottom-right{right:10px;width:calc(100vw - 20px);bottom:100px}.card p{font-size:11px}.info-title{font-size:18px}.credits{bottom:4px;max-width:88vw;font-size:9px}.leaflet-top.leaflet-right{top:50%;right:5px}#openLayers,#openPrinciples{left:5px;top:22%}#openPrinciples{top:29%}#openAbout{right:5px;top:22%}#openInfo{left:5px;bottom:15%}#openWhy{right:5px;bottom:15%}}
+    @media(prefers-reduced-motion:reduce){.card,.reopen{transition:none!important}}
+    @keyframes rise-in {
+      from { opacity: 0; translate: 0 18px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+    .topbar { animation: rise-in 480ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .topbar .logo { animation: rise-in 460ms 40ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .topbar .nav { animation: rise-in 460ms 70ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    #layersPanel:not(.closed-left) { animation: rise-in 480ms 100ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    #aboutPanel:not(.closed-right) { animation: rise-in 460ms 120ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .topbar .actions { animation: rise-in 440ms 150ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    #infoPanel:not(.closed-left) { animation: rise-in 460ms 170ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    #whyPanel:not(.closed-right) { animation: rise-in 440ms 190ms cubic-bezier(.2, .8, .2, 1) backwards; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #principlesPanel:not(.closed-left) {
+        animation: rise-in 400ms cubic-bezier(.2, .8, .2, 1) backwards;
+      }
+      .research-overlay:not([hidden]) {
+        animation: principles-backdrop-in 220ms ease-out backwards;
+      }
+      .research-overlay:not([hidden]) .research-dialog {
+        animation: rise-in 460ms 40ms cubic-bezier(.2, .8, .2, 1) backwards;
+      }
+      .topic, .pill, .card-close, .reopen {
+        transition: background-color .25s ease, border-color .25s ease,
+          scale .25s cubic-bezier(.2, .8, .2, 1);
+      }
+      .topic:active, .pill:active, .card-close:active, .reopen:active {
+        scale: .96;
+      }
+    }
+
+    @keyframes principles-backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <div id="map" aria-label="Спутниковая карта Арктики и охраняемые территории"></div>
+  <div class="map-shade" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="logo" href="index.html">ARCTIC°</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+<a href="map.html">Карта</a>
+<a href="sustainable.html">Устойчивое развитие</a>
+<a href="research.html">Исследования</a>
+<a href="about.html">О регионе</a>
+    </nav>
+    <div class="actions"><span>RU⌄</span><button class="menu" aria-label="Меню">☰</button></div>
+  </header>
+
+  <section class="card glass left-card" id="layersPanel" aria-label="Слои карты">
+    <button class="card-close" data-close="layersPanel" aria-label="Закрыть слои">×</button>
+    <h2>Слои карты</h2>
+    <label class="layer-row" for="protectedToggle"><span>❄ Заповедники и охраняемые территории</span><input class="switch" id="protectedToggle" type="checkbox" checked></label>
+    <label class="layer-row" for="gridToggle"><span>▦ Сетка координат</span><input class="switch" id="gridToggle" type="checkbox" checked></label>
+    <label class="layer-row" for="satelliteToggle"><span>🛰 Спутниковая подложка Esri</span><input class="switch" id="satelliteToggle" type="checkbox" checked></label>
+    <label class="layer-row" for="reliefToggle"><span>⛰ Рельеф и глубины GEBCO</span><input class="switch" id="reliefToggle" type="checkbox"></label>
+    <p class="note">Границы из Всемирной базы охраняемых территорий WDPA (Protected Planet). Слой обзорный и не является юридической картой.</p>
+    <div class="action-row"><button class="pill" id="showPrinciples">❄ Принципы бережного освоения</button></div>
+  </section>
+
+  <section class="card glass left-card" id="principlesPanel" aria-label="Принципы бережного освоения" style="display:none">
+    <button class="card-close" data-close="principlesPanel" aria-label="Закрыть принципы">×</button>
+    <h2>Бережное освоение Арктики</h2>
+    <p>Выбери принцип — пояснение появится в карточке внизу.</p>
+    <button class="topic selected" data-principle="habitats"><span class="topic-icon">❄</span><span><strong>Беречь места обитания</strong><small>Учитывать миграции, сезонность и уязвимые экосистемы до начала работ.</small></span></button>
+    <button class="topic" data-principle="research"><span class="topic-icon">⌁</span><span><strong>Наблюдать и делиться данными</strong><small>Открытые измерения помогают видеть изменения и оценивать последствия.</small></span></button>
+    <button class="topic" data-principle="impact"><span class="topic-icon">◈</span><span><strong>Снижать след деятельности</strong><small>Предотвращать разливы, уменьшать выбросы, шум и нарушение почв.</small></span></button>
+    <button class="topic" data-principle="transport"><span class="topic-icon">➤</span><span><strong>Планировать транспорт</strong><small>Снижать риск для животных и морской среды, готовить меры реагирования.</small></span></button>
+    <div class="action-row"><button class="pill" id="backToLayers">← К слоям</button></div>
+  </section>
+
+  <div class="research-overlay" id="researchDetails" hidden>
+    <section class="research-dialog" role="dialog" aria-modal="true" aria-labelledby="researchDialogTitle">
+      <button class="card-close" id="closeResearch" aria-label="Закрыть окно">×</button>
+      <h2 id="researchDialogTitle">Принцип бережного освоения</h2>
+      <div id="principleModalContent"></div>
+    </section>
+  </div>
+
+  <section class="card glass right-card" id="aboutPanel" aria-label="О проекте">
+    <button class="card-close" data-close="aboutPanel" aria-label="Закрыть описание">×</button>
+    <div class="eyebrow">Арктика · устойчивое развитие</div>
+    <h1>Сохранять, изучать, развивать</h1>
+    <p>Охраняемые территории сохраняют места обитания, миграционные пути и природные связи региона. Карта показывает обзорный слой Protected Planet поверх спутниковой Арктики.</p>
+    <span class="tag" id="sourceBadge">Источник границ · Всемирная база WDPA</span>
+  </section>
+
+  <section class="card glass bottom-left" id="infoPanel" aria-live="polite">
+    <button class="card-close" data-close="infoPanel" aria-label="Закрыть сведения">×</button>
+    <div class="info-label" id="infoLabel">Координаты курсора</div>
+    <h2 class="info-title" id="infoTitle">Наведите на карту</h2>
+    <p class="info-meta" id="infoText">При наведении покажу координаты. При попадании в заповедник появятся его название и доступные сведения.</p>
+    <div class="status" id="mapStatus" role="status" hidden></div>
+  </section>
+
+  <section class="card glass bottom-right" id="whyPanel" aria-label="Зачем защищать Арктику">
+    <button class="card-close" data-close="whyPanel" aria-label="Закрыть карточку">×</button>
+    <h2>Зачем нужны охраняемые территории</h2>
+    <p>Они помогают сохранять биоразнообразие, места размножения и миграций, а также устойчивость арктических экосистем. По оценке CAFF за 2021 год под охраной или сохранением находились 20,77% арктической суши и 5,24% морских акваторий.</p>
+  </section>
+
+  <button class="reopen" id="openLayers" data-open="layersPanel">▦ Слои</button>
+  <button class="reopen" id="openPrinciples" data-open="principlesPanel">❄ Принципы</button>
+  <button class="reopen" id="openAbout" data-open="aboutPanel">ⓘ О проекте</button>
+  <button class="reopen" id="openInfo" data-open="infoPanel">⌖ Данные зоны</button>
+  <button class="reopen" id="openWhy" data-open="whyPanel">◉ Зачем защищать</button>
+  <div class="credits">Спутниковые снимки: Esri, Maxar · Охраняемые территории: UNEP-WCMC / IUCN, Protected Planet · Рельеф: GEBCO</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+  const map=L.map('map',{center:[74,0],zoom:3.75,minZoom:3.5,maxZoom:10,zoomControl:false,attributionControl:false,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90,maxBounds:[[54,-180],[84.5,180]],maxBoundsViscosity:1,worldCopyJump:false,preferCanvas:true});
+  L.control.zoom({position:'topright'}).addTo(map);
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{minZoom:3,maxZoom:19,noWrap:true});
+  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{minZoom:3,maxZoom:19,noWrap:true});
+  const gebco=L.tileLayer.wms('https://wms.gebco.net/2026/mapserv',{layers:'GEBCO_2026_2_sub_ice_topo',styles:'default',format:'image/png',transparent:true,version:'1.1.1',opacity:.55,tileSize:256,noWrap:true});
+  const reservePane=map.createPane('reservePane');reservePane.style.zIndex='460';reservePane.style.pointerEvents='none';
+  const wdpa='https://data-gis.unep-wcmc.org/server/rest/services/ProtectedSites/The_World_Database_of_Protected_Areas/MapServer';
+  const reserves=L.tileLayer(wdpa+'/tile/{z}/{y}/{x}',{pane:'reservePane',minZoom:0,maxZoom:14,maxNativeZoom:14,noWrap:true,opacity:.94});
+  const status=document.getElementById('mapStatus');
+  reserves.on('tileload',()=>{status.hidden=true;});
+  reserves.on('tileerror',()=>{status.hidden=false;status.textContent='Не загрузились тайлы Protected Planet. Спутниковая карта продолжает работать.';});
+  const grid=L.layerGroup();
+  [55,60,65,70,75,80].forEach(lat=>{const pts=[];for(let lon=-180;lon<=180;lon+=2)pts.push([lat,lon]);L.polyline(pts,{color:'#91eaff',weight:1,opacity:.4,interactive:false}).addTo(grid);});
+  for(let lon=-180;lon<=180;lon+=30){const pts=[];for(let lat=54;lat<=84.5;lat+=.5)pts.push([lat,lon]);L.polyline(pts,{color:'#91eaff',weight:1,opacity:.36,interactive:false}).addTo(grid);}
+  sat.addTo(map);grid.addTo(map);reserves.addTo(map);
+  const protectedToggle=document.getElementById('protectedToggle');
+  protectedToggle.addEventListener('change',()=>{if(protectedToggle.checked){if(!map.hasLayer(reserves))reserves.addTo(map);}else{if(map.hasLayer(reserves))map.removeLayer(reserves);status.hidden=true;map.closeTooltip();}});
+  document.getElementById('gridToggle').addEventListener('change',e=>{if(e.target.checked){if(!map.hasLayer(grid))grid.addTo(map);}else map.removeLayer(grid);});
+  document.getElementById('satelliteToggle').addEventListener('change',e=>{if(e.target.checked){if(map.hasLayer(osm))map.removeLayer(osm);if(!map.hasLayer(sat))sat.addTo(map);}else{if(map.hasLayer(sat))map.removeLayer(sat);if(!map.hasLayer(osm))osm.addTo(map);}});
+  document.getElementById('reliefToggle').addEventListener('change',e=>{if(e.target.checked){if(!map.hasLayer(gebco))gebco.addTo(map);gebco.bringToFront();reserves.bringToFront();if(map.hasLayer(grid))grid.bringToFront();}else if(map.hasLayer(gebco))map.removeLayer(gebco);});
+  document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>setPanel(button.dataset.close,false)));
+  document.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>{
+    const id=button.dataset.open;
+    if(id==='layersPanel'||id==='principlesPanel')switchContent(id);
+    else setPanel(id,true);
+  }));
+  function setPanel(id,open){
+    if(id==='layersPanel'||id==='principlesPanel'){const page=document.querySelector('.page');page.classList.toggle('layers-active',id==='layersPanel'&&open);page.classList.toggle('principles-active',id==='principlesPanel'&&open);}
+    const panel=document.getElementById(id);
+    const fromLeft=['layersPanel','principlesPanel','infoPanel'].includes(id);
+    const fromRight=['aboutPanel','whyPanel'].includes(id);
+    panel.classList.toggle('closed-left',!open&&fromLeft);
+    panel.classList.toggle('closed-right',!open&&fromRight);
+    const chip=document.querySelector('[data-open="'+id+'"]');
+    if(chip)chip.classList.toggle('visible',!open);
+  }
+  function switchContent(id){
+    const other=id==='layersPanel'?'principlesPanel':'layersPanel';
+    const next=document.getElementById(id),previous=document.getElementById(other);
+    previous.style.display='none';next.style.display='block';
+    setPanel(other,false);setPanel(id,true);
+  }
+  document.getElementById('showPrinciples').addEventListener('click',()=>switchContent('principlesPanel'));
+  document.getElementById('backToLayers').addEventListener('click',()=>switchContent('layersPanel'));
+  const principles={habitats:['Беречь места обитания','Сезонность, миграции животных и хрупкость экосистем важно учитывать до начала работ.'],research:['Наблюдать и делиться данными','Долгие ряды измерений помогают замечать изменения и оценивать последствия решений.'],impact:['Снижать след деятельности','Предотвращать загрязнение, уменьшать выбросы, шум и повреждение почв.'],transport:['Планировать транспорт','Прокладывать маршруты с учетом льда, местообитаний и чувствительных сезонов.']};
+  const principleDetails={
+    habitats:{title:'Беречь места обитания',html:'<p>До начала работ изучите места размножения и кормления животных, сезонные миграции, уязвимые экосистемы и действующие охраняемые территории.</p><h3>Что предусмотреть</h3><ul><li>Планировать работы с учётом сезонов размножения и миграций.</li><li>Сохранять буферные зоны вокруг важных местообитаний.</li><li>Не раскрывать точные координаты редких и уязвимых видов.</li></ul><h3>Источники</h3><a href="https://www.caff.is/" target="_blank" rel="noopener noreferrer">Программа CAFF Арктического совета ↗</a><a href="https://www.protectedplanet.net/" target="_blank" rel="noopener noreferrer">Всемирная база охраняемых территорий ↗</a>'},
+    research:{title:'Наблюдать и делиться данными',html:'<p>Регулярные наблюдения помогают заметить изменения и оценить последствия решений. Записывайте дату и время, координаты, метод измерения, единицы и точность.</p><h3>Перед публикацией</h3><ul><li>Добавьте описание набора данных, автора и период наблюдений.</li><li>Укажите методику, единицы измерения и условия повторного использования.</li><li>Скройте точные координаты редких видов, если публикация может им навредить.</li></ul><h3>Открытые источники данных</h3><a href="https://arcticdata.io/" target="_blank" rel="noopener noreferrer">Арктический центр данных (Arctic Data Center) ↗</a><a href="https://nsidc.org/data" target="_blank" rel="noopener noreferrer">Центр данных по снегу и льду США (NSIDC) ↗</a><a href="https://arctic.noaa.gov/report-card/" target="_blank" rel="noopener noreferrer">Доклад NOAA об Арктике ↗</a>'},
+    impact:{title:'Снижать след деятельности',html:'<p>Арктические экосистемы восстанавливаются медленно, а загрязнения трудно локализовать в удалённых районах. Предупреждение ущерба должно быть частью проекта с самого начала.</p><h3>Практические меры</h3><ul><li>Оценить воздействие до начала работ и вести мониторинг во время и после них.</li><li>Снизить выбросы, шум, отходы и риск разливов; предусмотреть готовность к авариям.</li><li>Выбирать площадки и технологии с меньшим вмешательством в почвы и водоёмы.</li></ul><h3>Источники</h3><a href="https://www.imo.org/en/ourwork/safety/pages/polar-code.aspx" target="_blank" rel="noopener noreferrer">Международный полярный кодекс IMO ↗</a><a href="https://pame.is/" target="_blank" rel="noopener noreferrer">Рабочая группа PAME Арктического совета ↗</a>'},
+    transport:{title:'Планировать транспорт',html:'<p>Маршрут и расписание транспорта влияют на животных, морскую среду и безопасность людей. Планируйте перевозки по актуальным условиям и заранее определяйте чувствительные участки.</p><h3>Что учесть</h3><ul><li>Сверять маршруты с сезонными миграциями, ледовой обстановкой и охраняемыми зонами.</li><li>Снижать скорость и шум в чувствительных районах; избегать лишних проходов.</li><li>Подготовить связь, аварийное реагирование и безопасные альтернативные маршруты.</li></ul><h3>Источники</h3><a href="https://pame.is/projects/arctic-marine-shipping/arctic-shipping-status-reports/astd" target="_blank" rel="noopener noreferrer">Данные о судоходстве в Арктике (PAME ASTD) ↗</a><a href="https://www.imo.org/en/ourwork/safety/pages/polar-code.aspx" target="_blank" rel="noopener noreferrer">Международный полярный кодекс IMO ↗</a>'}
+  };
+  const researchModal=document.getElementById('researchDetails');
+  function closeResearchModal(){researchModal.hidden=true;}
+  document.getElementById('closeResearch').addEventListener('click',closeResearchModal);
+  researchModal.addEventListener('click',event=>{if(event.target===researchModal)closeResearchModal();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!researchModal.hidden)closeResearchModal();});
+  document.querySelectorAll('[data-principle]').forEach(button=>button.addEventListener('click',()=>{
+    document.querySelectorAll('[data-principle]').forEach(x=>x.classList.toggle('selected',x===button));
+    const key=button.dataset.principle,item=principles[key],details=principleDetails[key];
+    document.getElementById('researchDialogTitle').textContent=details.title;
+    document.getElementById('principleModalContent').innerHTML=details.html;
+    document.getElementById('infoLabel').textContent='Принцип устойчивого развития';
+    document.getElementById('infoTitle').textContent=item[0];
+    document.getElementById('infoText').textContent=item[1];
+    researchModal.hidden=false;
+    document.getElementById('closeResearch').focus();
+  }));
+  let hoverTimer=0,hoverSeq=0;
+  map.on('mousemove',event=>{
+    const lat=event.latlng.lat,lng=event.latlng.lng;
+    document.getElementById('infoLabel').textContent='Координаты курсора';
+    document.getElementById('infoTitle').textContent=lat.toFixed(2)+'° с. ш. · '+lng.toFixed(2)+'° в. д.';
+    if(!protectedToggle.checked)return;
+    clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>lookupReserve(event.latlng,++hoverSeq),420);
+  });
+  async function lookupReserve(latlng,seq){
+    const params=new URLSearchParams({where:'1=1',geometry:`${latlng.lng},${latlng.lat}`,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:'name,name_eng,desig_eng,status,status_yr,rep_area,iso3',returnGeometry:'false',f:'json',resultRecordCount:'1'});
+    try{const response=await fetch(wdpa+'/1/query?'+params);if(!response.ok)throw new Error('query failed');const data=await response.json();if(seq!==hoverSeq||!protectedToggle.checked)return;const p=data.features&&data.features[0]&&data.features[0].attributes;if(!p)return;const name=p.name||p.name_eng||'Охраняемая территория';const countries={RUS:'Россия',USA:'США',CAN:'Канада',NOR:'Норвегия',DNK:'Дания / Гренландия',ISL:'Исландия',SWE:'Швеция',FIN:'Финляндия'};const country=countries[p.iso3]||p.iso3||'';const designation=p.desig_eng||'';const designations={'National Park':'Национальный парк','Nature Reserve':'Природный заповедник','Strict Nature Reserve':'Строгий природный резерват','Wilderness Area':'Территория дикой природы','Natural Monument':'Памятник природы','Habitat/Species Management Area':'Территория охраны видов и местообитаний','Protected Landscape/Seascape':'Охраняемый ландшафт / морской ландшафт','Protected area with sustainable use of natural resources':'Охраняемая территория с устойчивым использованием природных ресурсов','Marine Protected Area':'Морская охраняемая территория'};const type=designations[designation]||designation;const statusMap={Designated:'Охраняется',Established:'Создана',Proposed:'Предлагается',Inscribed:'Внесена в список',Adopted:'Принята'};const status=statusMap[p.status]||p.status||'';const details=[country,type,status,p.status_yr?`Год основания: ${p.status_yr}`:'',p.rep_area?`Площадь: ${Number(p.rep_area).toLocaleString('ru-RU',{maximumFractionDigits:1})} км²`:''].filter(Boolean).join(' · ');document.getElementById('infoLabel').textContent='Охраняемая территория';document.getElementById('infoTitle').textContent=name;document.getElementById('infoText').textContent=details||'Сведения из Всемирной базы охраняемых территорий.';const tip=document.createElement('span');tip.textContent=type?`${name} · ${type}`:name;L.tooltip({direction:'top',className:'protected-tooltip',opacity:.98,offset:[0,-10]}).setLatLng(latlng).setContent(tip).openOn(map);}catch(error){/* границы показываются кэшированными картографическими тайлами независимо от запроса сведений */}
+  }
+  document.getElementById('map').addEventListener('dblclick',event=>event.preventDefault());
+})();
+</script>
+<footer style="padding: 18px 16px; background: #071a25; color: #eaf5fa; text-align: center; font: 14px/1.5 system-ui, sans-serif;">
+  <p style="margin: 0; color: inherit;">
+    Автор сайта — Иван Костюк, 10 «А» класс, МБОУ «СОШ № 6», г. Нефтеюганск.
+  </p>
+  <p lang="en" style="margin: 4px 0 0; color: inherit;">
+    <strong>Copyright Reserved</strong> · Kostyuk Ivan
+  </p>
+</footer>
+</body>
+</html>

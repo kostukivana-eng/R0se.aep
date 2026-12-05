@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Границы Арктики, климат, морской лёд, тундра, люди и судоходство.">
+  <title>О регионе — ARCTIC°</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #eef9ff;
+      background: #071520;
+      --muted: #c4dbe6;
+      --accent: #b6eeff;
+      --border: #d1f2ff3d;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 85% 0%, #225965, transparent 38rem),
+        #071520;
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: .22em;
+    }
+
+    a:hover {
+      color: white;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .glass {
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #d9f7ff26, transparent 55%), #0d2433e8;
+      box-shadow: inset 0 1px 0 #f4fdff30, 0 16px 40px #0003;
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      width: min(1180px, calc(100% - 24px));
+      margin: 12px auto 0;
+      padding: 10px 18px;
+      border-radius: 28px;
+    }
+
+    .logo {
+      width: fit-content;
+      color: white;
+      font-size: 1.35rem;
+      font-weight: 850;
+      text-decoration: none;
+    }
+
+    .nav {
+      display: flex;
+      min-width: 0;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .nav a {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 20px;
+      color: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color .25s ease;
+    }
+
+    .nav a:hover,
+    .nav a[aria-current="page"] {
+      background: #d9f6ff29;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin-inline: auto;
+      padding: 26px 0 60px;
+    }
+
+    .hero {
+      display: grid;
+      align-items: end;
+      min-height: clamp(330px, 42vw, 460px);
+      padding: clamp(24px, 6vw, 60px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background:
+        linear-gradient(0deg, #061520f7, #06152070 75%),
+        url("arctic-hero.png") center / cover,
+        #173848;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(3rem, 9vw, 6.5rem);
+      line-height: 1;
+      letter-spacing: -.055em;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .hero p {
+      max-width: 62ch;
+      font-size: 1.08rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: #c7efff19;
+      text-decoration: none;
+      transition: background-color .25s ease;
+    }
+
+    .button:hover { background: #c7efff30; }
+    .button.primary { background: #d9f6ff; color: #102a3a; font-weight: 700; }
+    .button.primary:hover { background: white; }
+
+    .facts,
+    .topics {
+      display: grid;
+      gap: 14px;
+    }
+
+    .facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 18px 0;
+    }
+
+    .topics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      scroll-margin-top: 125px;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: clamp(16px, 3vw, 24px);
+      border-radius: 20px;
+    }
+
+    .facts dt {
+      font-size: clamp(1.45rem, 4vw, 2.2rem);
+      font-weight: 750;
+    }
+
+    .facts dd {
+      margin: 5px 0 0;
+      color: var(--muted);
+    }
+
+    .source { font-size: .88rem; }
+    .next { margin-top: 16px; }
+
+    /* Появление заголовка и навигации — как на главной странице. */
+    @keyframes hero-rise-in {
+      from { opacity: 0; translate: 0 24px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    /* Появление элементов интерфейса — как на карте. */
+    @keyframes panel-rise-in {
+      from { opacity: 0; translate: 0 18px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    .topbar { animation: hero-rise-in 800ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .topbar .logo { animation: panel-rise-in 460ms 40ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .topbar nav { animation: panel-rise-in 460ms 70ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .hero h1 { animation: hero-rise-in 1100ms 120ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .hero p { animation: hero-rise-in 900ms 200ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .hero .actions { animation: hero-rise-in 900ms 350ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .facts > :nth-child(1) { animation: panel-rise-in 480ms 100ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .facts > :nth-child(2) { animation: panel-rise-in 460ms 120ms cubic-bezier(.2, .8, .2, 1) backwards; }
+    .facts > :nth-child(3) { animation: panel-rise-in 440ms 150ms cubic-bezier(.2, .8, .2, 1) backwards; }
+
+    @media (max-width: 850px) {
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .nav { max-width: 100%; }
+    }
+
+    @media (max-width: 620px) {
+      .nav a { padding: 7px 9px; font-size: .85rem; }
+      .facts, .topics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar glass">
+    <a class="logo" href="index.html">ARCTIC°</a>
+
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="index.html">Главная</a>
+      <a href="map.html">Карта</a>
+      <a href="sustainable.html">Устойчивое развитие</a>
+      <a href="research.html">Исследования</a>
+      <a href="about.html" aria-current="page">О регионе</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">О регионе</h1>
+        <p>
+          Арктика охватывает Северный Ледовитый океан, острова и северные окраины
+          Евразии и Северной Америки. Морской лёд, тундра и многолетняя мерзлота
+          влияют на природу, транспорт и жизнь поселений.
+        </p>
+
+        <div class="actions">
+          <a class="button primary" href="map.html">Открыть карту</a>
+          <a class="button" href="#region-topics">Узнать об Арктике</a>
+        </div>
+      </div>
+    </section>
+
+    <dl class="facts" aria-label="Арктика в цифрах">
+      <div class="panel glass">
+        <dt>≈ 66°33′ с. ш.</dt>
+        <dd>
+          Северный полярный круг.
+          <a href="https://nsidc.org/learn/cryosphere-glossary/arctic-circle">NSIDC</a>
+        </dd>
+      </div>
+
+      <div class="panel glass">
+        <dt>≈ 4 млн</dt>
+        <dd>
+          Жителей Арктики по оценке
+          <a href="https://www.arcticcouncil.org/about/states/">Арктического совета</a>.
+        </dd>
+      </div>
+
+      <div class="panel glass">
+        <dt>8 государств</dt>
+        <dd>
+          Постоянные члены
+          <a href="https://arctic-council.org/about/">Арктического совета</a>.
+        </dd>
+      </div>
+    </dl>
+
+    <div class="topics" id="region-topics">
+      <article class="panel glass">
+        <h2>Границы Арктики</h2>
+        <p>
+          Северный полярный круг — распространённый географический ориентир.
+          В исследованиях границу также проводят по северному пределу
+          распространения деревьев или по линии, где средняя температура
+          июля составляет около 10 °C.
+        </p>
+        <a class="source" href="https://nsidc.org/learn/parts-cryosphere/arctic-weather-and-climate">
+          Источник · NSIDC
+        </a>
+      </article>
+
+      <article class="panel glass">
+        <h2>Климат и морской лёд</h2>
+        <p>
+          К северу от полярного круга бывают полярный день и полярная ночь.
+          Морской лёд обычно достигает наибольшего распространения в конце зимы
+          и наименьшего — в конце лета. Для оценки многолетних изменений
+          сравнивают одинаковые сезоны.
+        </p>
+        <a class="source" href="https://arctic.noaa.gov/report-card/report-card-2025/sea-ice-2025/">
+          Источник · NOAA
+        </a>
+      </article>
+
+      <article class="panel glass">
+        <h2>Тундра и мерзлота</h2>
+        <p>
+          В тундре растут мхи, лишайники, травы и низкие кустарники.
+          Во многих районах под сезонно оттаивающим слоем сохраняется
+          многолетняя мерзлота. Её оттаивание может менять речной сток
+          и снижать устойчивость оснований зданий и дорог.
+        </p>
+        <a class="source" href="https://arctic.noaa.gov/report-card/report-card-2025/executive-summary-2025/">
+          Источник · Arctic Report Card
+        </a>
+      </article>
+
+      <article class="panel glass">
+        <h2>Люди и поселения</h2>
+        <p>
+          В Арктике есть города, порты и небольшие поселения.
+          По оценке Арктического совета, около 500 тысяч жителей
+          относятся к коренным народам. Представляющие их организации
+          участвуют в работе Совета как постоянные участники.
+        </p>
+        <a class="source" href="https://arctic-council.org/about/">
+          Источник · Арктический совет
+        </a>
+      </article>
+
+      <article class="panel glass">
+        <h2>Экосистемы и охрана природы</h2>
+        <p>
+          Морской лёд служит средой обитания для части арктических животных.
+          Побережья и тундра важны для кормления, гнездования и миграций птиц.
+          Расположение охраняемых территорий можно увидеть на странице
+          «Устойчивое развитие».
+        </p>
+        <a class="source" href="https://caff.is/work/projects/arctic-biodiversity-assessment/">
+          Источник · CAFF
+        </a>
+      </article>
+
+      <article class="panel glass">
+        <h2>Судоходство</h2>
+        <p>
+          Морские маршруты связывают поселения с поставщиками и обслуживают
+          промышленные проекты. Данные о движении судов помогают определить
+          районы, где особенно важно учитывать подводный шум, выбросы
+          и риск разливов.
+        </p>
+        <a class="source" href="https://www.pame.is/ourwork/arctic-shipping/astd/">
+          Источник · PAME
+        </a>
+      </article>
+    </div>
+
+    <section class="panel glass next" aria-labelledby="more-title">
+      <h2 id="more-title">Данные и охраняемые территории</h2>
+      <div class="actions">
+        <a class="button" href="research.html">Посмотреть исследования</a>
+        <a class="button" href="sustainable.html">Открыть охраняемые территории</a>
+      </div>
+    </section>
+  </main>
+<footer style="padding: 18px 16px; background: #071a25; color: #eaf5fa; text-align: center; font: 14px/1.5 system-ui, sans-serif;">
+  <p style="margin: 0; color: inherit;">
+    Автор сайта — Иван Костюк, 10 «А» класс, МБОУ «СОШ № 6», г. Нефтеюганск.
+  </p>
+  <p lang="en" style="margin: 4px 0 0; color: inherit;">
+    <strong>Copyright Reserved</strong> · Kostyuk Ivan
+  </p>
+</footer>
+</body>
+</html>
